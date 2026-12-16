@@ -9,7 +9,7 @@ class Performer(Object):
   def __init__(self):
     super(Performer, self).__init__()
     
-  def perform(self, context):
+  def perform(self, context, content):
     return True
     
   def getContent(self):

@@ -23,7 +23,7 @@ class Writer(Performer):
       return ""
     return self.destination.getContent()
     
-  def perform(self, context):
+  def perform(self, context, content):
     context.log(None, "Writing \""+self.toString(self.destination)+"\"...")
     if ((self.destination == None) or (self.content == None)):
       return False

@@ -32,7 +32,7 @@ class CommandBuildInstruction(BuildInstruction):
         extract = self.extracts[i]
         if (extract == None):
           continue
-        if not (extract.perform(owner.getContext())):
+        if not (extract.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if not (len(self.copies) == 0):
@@ -40,7 +40,7 @@ class CommandBuildInstruction(BuildInstruction):
         copy = self.copies[i]
         if (copy == None):
           continue
-        if not (copy.perform(owner.getContext())):
+        if not (copy.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if not (len(self.deletes) == 0):
@@ -48,7 +48,7 @@ class CommandBuildInstruction(BuildInstruction):
         delete = self.deletes[i]
         if (delete == None):
           continue
-        if not (delete.perform(owner.getContext())):
+        if not (delete.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if not (len(self.writes) == 0):
@@ -56,7 +56,7 @@ class CommandBuildInstruction(BuildInstruction):
         wrote = self.writes[i]
         if (wrote == None):
           continue
-        if not (wrote.perform(owner.getContext())):
+        if not (wrote.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if not (len(self.setters) == 0):
@@ -64,7 +64,7 @@ class CommandBuildInstruction(BuildInstruction):
         setter = self.setters[i]
         if (setter == None):
           continue
-        if not (setter.perform(owner.getContext())):
+        if not (setter.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if not (len(self.downloads) == 0):
@@ -72,7 +72,7 @@ class CommandBuildInstruction(BuildInstruction):
         download = self.downloads[i]
         if (download == None):
           continue
-        if not (download.perform(owner.getContext())):
+        if not (download.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if (mature):

@@ -19,7 +19,7 @@ class Downloader(Performer):
       return ""
     return self.url.getContent()
     
-  def perform(self, context):
+  def perform(self, context, content):
     context.log(None, "Downloading \""+self.toString(self.url)+"\"...")
     if (self.url == None):
       return False

@@ -24,7 +24,7 @@ class Copier(Performer):
     if (type(rename) == CopierRename):
       self.rename = rename
       
-  def perform(self, context):
+  def perform(self, context, content):
     if ((self.source == None) or (self.destination == None)):
       return False
     context.log(None, "Copying from \""+self.source.getContent().strip()+"\" to \""+self.destination.getContent().strip()+"\"...")

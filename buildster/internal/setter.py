@@ -21,7 +21,7 @@ class Setter(BuildInstruction, Performer):
   def build(self, owner, path, subpath, installation, imports, variant):
     return self.perform(owner.getContext())
     
-  def perform(self, context):
+  def perform(self, context, content):
     if not ((self.key == None) or (self.value == None)):
       context.data[self.key.getContent()] = self.value.getContent()
       context.environment[self.key.getContent()] = self.value.getContent()

@@ -188,6 +188,7 @@ def handle(context, node, tier, parents):
   output = []
   elements = {}
   element = None
+  state = [node, tier, parents]
   null = [True, "", {}]
   if (node == None):
     return null
@@ -249,7 +250,7 @@ def handle(context, node, tier, parents):
         return [result, output, elements]
       elif (tag == "if"):
         if not (context.find(id)):
-          context.log(node, id+" does not exist in data!")
+          context.log(node, str(id)+" does not exist in data!")
           children = False
           for child in node:
             if (child.tag == "else"):
@@ -257,6 +258,7 @@ def handle(context, node, tier, parents):
               context.tier = tier
               call = handle(context, child, tier+1, parents+[node])
               if not (call[0]):
+                context.log(node, "A \"if\" node's \"else\" child was blocked by a descendant!\n")
                 result = False
                 break
               if (child.tag in context.conditionals):
@@ -283,7 +285,7 @@ def handle(context, node, tier, parents):
       elif (tag == "if_check"):
         check = node.attrib["check"]
         if not (ensure(context.get(id)).strip() == check):
-          context.log(node, id+" does not match \""+check+"\" check!")
+          context.log(node, str(id)+" does not match \""+check+"\" check!")
           children = False
           for child in node:
             if (child.tag == "else"):
@@ -291,6 +293,7 @@ def handle(context, node, tier, parents):
               context.tier = tier
               call = handle(context, child, tier+1, parents+[node])
               if not (call[0]):
+                context.log(node, "A \"if_check\" node's \"else\" child was blocked by a descendant!\n")
                 result = False
                 break
               if (child.tag in context.conditionals):
@@ -315,54 +318,49 @@ def handle(context, node, tier, parents):
             return null
           return [result, output, elements]
       elif (tag == "if_exists"):
-          exists = None
-          for child in node:
-            if (child.tag == "exists"):
-              exists = child
-              break
-          if not (exists == None):
-            call = handle(context, exists, tier, parents)
-            if not (call[0]):
-              context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\"!\n")
+        exists = None
+        for child in node:
+          if (child.tag == "exists"):
+            exists = child
+            break
+        if not (exists == None):
+          call = handle(context, exists, tier+1, parents+[node])
+          if not (call[0]):
+            context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\"!\n")
+            children = False
+            for child in node:
+              if (child.tag == "else"):
+                children = True
+                context.tier = tier
+                call = handle(context, child, tier+1, parents+[node])
+                if not (call[0]):
+                  context.log(node, "A \"if_exists\" node's \"else\" child was blocked by a descendant!\n")
+                  result = False
+                  break
+                if (child.tag in context.conditionals):
+                  output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
+                elif (child.tag in context.nonconditionals):
+                  output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
+                for key in call[2]:
+                  value = call[2][key]
+                  if not (value == None):
+                    for i in range(len(value)):
+                      if not (value[i] == None):
+                        if (child.tag in context.conditionals):
+                          if not (key in elements):
+                            elements[key] = []
+                          elements[key].append(value[i])
+                        else:
+                          if not (child.tag in elements):
+                            elements[child.tag] = []
+                          elements[child.tag].append(value[i])
+                break
+            if not (children):
               return null
-            else:
-              exists = ensure(exists.text).strip()+ensure(call[1]).strip()
-              exists = exists.strip()
-              if not (existence(exists)):
-                context.log(node, id+" does not match \""+exists+"\" check!")
-                children = False
-                for child in node:
-                  if (child.tag == "else"):
-                    children = True
-                    context.tier = tier
-                    call = handle(context, child, tier+1, parents+[node])
-                    if not (call[0]):
-                      result = False
-                      break
-                    if (child.tag in context.conditionals):
-                      output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
-                    elif (child.tag in context.nonconditionals):
-                      output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
-                    for key in call[2]:
-                      value = call[2][key]
-                      if not (value == None):
-                        for i in range(len(value)):
-                          if not (value[i] == None):
-                            if (child.tag in context.conditionals):
-                              if not (key in elements):
-                                elements[key] = []
-                              elements[key].append(value[i])
-                            else:
-                              if not (child.tag in elements):
-                                elements[child.tag] = []
-                              elements[child.tag].append(value[i])
-                    break
-                if not (children):
-                  return null
-                return [result, output, elements]
-          else:
-            context.record(node, "No \"exists\" descendant for \"if_exists\" node!\n")
-            return null
+            return [result, output, elements]
+        else:
+          context.record(node, "No \"exists\" descendant for \"if_exists\" node!\n")
+          return null
       elif (tag == "switch"):
         id = node.attrib["id"]
         children = False
@@ -423,44 +421,44 @@ def handle(context, node, tier, parents):
                         elements[default.tag].append(value[i])
         output = ensure(node.text)+flatten(output).strip()
         return [result, output.strip(), elements]
+      elif (tag == "else"):
+        if (parent.tag in context.conditionals):
+          id = None
+          if ("id" in parent.attrib):
+            id = parent.attrib["id"]
+          if (parent.tag == "if"):
+            if (context.find(id)):
+              context.log(node, str(id)+" does exist in data for else case!")
+              return null
+          elif (parent.tag == "if_check"):
+            check = parent.attrib["check"]
+            if (ensure(context.get(id)).strip() == check):
+              context.log(node, str(id)+" does match \""+check+"\" check for else case!")
+              return null
+          elif (parent.tag == "if_exists"):
+            exists = None
+            for child in parent:
+              if (child.tag == "exists"):
+                exists = child
+                break
+            if not (exists == None):
+              call = handle(context, exists, tier, parents+[node])
+              if (call[0]):
+                context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\" from within its \"else\"!\n")
+                return null
+              else:
+                exists = ensure(exists.text).strip()+ensure(call[1]).strip()
+                exists = exists.strip()
+                if (existence(exists)):
+                  context.log(node, str(id)+" does match \""+exists+"\" check for else case!")
+                  return null
+            else:
+              context.record(node, "No \"exists\" descendant for \"if_exists\" node!\n")
+              return null
+          else:
+            return null
       else:
         return null
-    elif (tag == "else"):
-      if (parent.tag in context.conditionals):
-        id = None
-        if ("id" in parent.attrib):
-          id = parent.attrib["id"]
-        if (parent.tag == "if"):
-          if (context.find(id)):
-            context.log(node, str(id)+" does exist in data for else case!")
-            return null
-        elif (parent.tag == "if_check"):
-          check = parent.attrib["check"]
-          if (ensure(context.get(id)).strip() == check):
-            context.log(node, str(id)+" does match \""+check+"\" check for else case!")
-            return null
-        elif (parent.tag == "if_exists"):
-          exists = None
-          for child in parent:
-            if (child.tag == "exists"):
-              exists = child
-              break
-          if not (exists == None):
-            call = handle(context, exists, tier, parents)
-            if not (call[0]):
-              context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\"!\n")
-              return null
-            else:
-              exists = ensure(exists.text).strip()+ensure(call[1]).strip()
-              exists = exists.strip()
-              if (existence(exists)):
-                context.log(node, str(id)+" does match \""+exists+"\" check for else case!")
-                return null
-          else:
-            context.record(node, "No \"exists\" descendant for \"if_exists\" node!\n")
-            return null
-        else:
-          return null
     elif (tag == "quit"):
       quit = True
       result = False
@@ -603,14 +601,20 @@ def handle(context, node, tier, parents):
       element = Term()
     children = False
     for child in node:
+      """
       if (child.tag == "exists"):
         call = ["", ensure(child.tail).strip()]
         context.log(node, "A \""+str(tag)+"\" had a \"exists\" child that was replaced with \""+str(call)+"\"")
         output.append(call)
         continue
+      """
       children = True
       context.tier = tier
-      call = handle(context, child, tier+1, parents+[node])
+      call = None
+      if (tag == "else"):
+        call = handle(context, child, tier+1, parents[:(len(parents)-1)])
+      else:
+        call = handle(context, child, tier+1, parents+[node])
       if not (call[0]):
         result = False
         break
@@ -1125,6 +1129,8 @@ def handle(context, node, tier, parents):
       elif (tag == "exists"):
         output = ensure(node.text)+flatten(output).strip()
         output = output.strip()
+        if not (existence(output)):
+          result = False
       elif (tag == "distribution"):
         output = adjust(os.path.join(wd(), context.root.directory.getContent(), context.root.distribution.getContent(), context.variant.lower())).replace("\\", "/")
       elif (tag == "python"):
@@ -1139,7 +1145,7 @@ def handle(context, node, tier, parents):
         output = ensure(node.text)+flatten(output).strip()
         command = shlex.split(output.strip())
         output = execute_command(command, context.environment).strip()
-        print(output)
+        #print(output)
         if (output == None):
           output = ""
       elif (tag == "escape"):
@@ -1584,7 +1590,8 @@ def handle(context, node, tier, parents):
     context.record(node, str(context.error))
     result = False
   if not (result):
-    context.log(node, "Error!")
+    if not (tag == "exists"):
+      context.log(node, "Error!")
   else:
     if not (node in context.nodes):
       context.nodes[node] = element

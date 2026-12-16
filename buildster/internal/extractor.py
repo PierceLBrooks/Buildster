@@ -23,7 +23,7 @@ class Extractor(Performer):
       return ""
     return self.path.getContent()
     
-  def perform(self, context):
+  def perform(self, context, content):
     context.log(None, "Extracting \""+self.toString(self.path)+"\"...")
     if (self.path == None):
       return False
