@@ -18,7 +18,7 @@ class Object(object):
     if (len(arguments) == 0):
       return "("+self.__class__.__name__+")"+str(self)
     other = arguments[0]
-    if (other == None):
+    if (other is None):
       return "/NULL/"
     if (type(other) == str):
       return str(other)

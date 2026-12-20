@@ -14,7 +14,7 @@ class CopierRename(Object):
       self.name = name
       
   def getContent(self):
-    if (self.name == None):
+    if (self.name is None):
       return ""
     return self.name.getContent()
     

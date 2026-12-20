@@ -12,11 +12,11 @@ class ShellBuildInstruction(BuildInstruction):
     self.work = None
       
   def build(self, owner, path, subpath, installation, imports, variant):
-    if (self.commands == None):
+    if (self.commands is None):
       return False
     if not ("CommandsBuildInstruction" in str(type(self.commands))):
       return False
-    if (self.work == None):
+    if (self.work is None):
       return False
     if not ("Work" in str(type(self.work))):
       return False

@@ -19,13 +19,13 @@ class Writer(Performer):
       self.content = content
       
   def getContent(self):
-    if (self.destination == None):
+    if (self.destination is None):
       return ""
     return self.destination.getContent()
     
   def perform(self, context, content):
     context.log(None, "Writing \""+self.toString(self.destination)+"\"...")
-    if ((self.destination == None) or (self.content == None)):
+    if ((self.destination == None) or (self.content is None)):
       return False
     content = self.getContent().strip()
     if (len(content) == 0):

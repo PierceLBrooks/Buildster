@@ -22,7 +22,7 @@ class Setter(BuildInstruction, Performer):
     return self.perform(owner.getContext())
     
   def perform(self, context, content):
-    if not ((self.key == None) or (self.value == None)):
+    if not ((self.key == None) or (self.value is None)):
       context.data[self.key.getContent()] = self.value.getContent()
       context.environment[self.key.getContent()] = self.value.getContent()
       context.log(self.node, "<\""+self.key.getContent()+"\" -> \""+self.value.getContent()+"\">")

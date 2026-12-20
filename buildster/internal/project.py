@@ -36,36 +36,36 @@ class Project(Element):
       
   def buildPre(self, variant):
     path = None
-    if not (self.directory == None):
+    if not (self.directory is None):
       path = os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "build", "dependencies")
-    if not (path == None):
+    if not (path is None):
       if not (os.path.exists(path)):
         if (contains(wd(), path)):
           os.makedirs(path, exist_ok=True)
     path = None
-    if not (self.directory == None):
+    if not (self.directory is None):
       path = os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "build", "targets")
-    if not (path == None):
+    if not (path is None):
       if not (os.path.exists(path)):
         if (contains(wd(), path)):
           os.makedirs(path, exist_ok=True)
     path = None
-    if not (self.directory == None):
+    if not (self.directory is None):
       path = os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "install", "dependencies")
-    if not (path == None):
+    if not (path is None):
       if not (os.path.exists(path)):
         if (contains(wd(), path)):
           os.makedirs(path, exist_ok=True)
     path = None
-    if not (self.directory == None):
+    if not (self.directory is None):
       path = os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "install", "targets")
-    if not (path == None):
+    if not (path is None):
       if not (os.path.exists(path)):
         if (contains(wd(), path)):
           os.makedirs(path, exist_ok=True)
-    if (self.pre == None):
+    if (self.pre is None):
       return True
-    if not (self.pre.timing == None):
+    if not (self.pre.timing is None):
       if not (self.pre.timing.getContent() == "build"):
         return True
     if not (self.pre.build(self, os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), os.path.basename(self.directory.getContent())), os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent()), os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "install"), {}, variant)):
@@ -73,9 +73,9 @@ class Project(Element):
     return True
     
   def buildPost(self, variant):
-    if (self.post == None):
+    if (self.post is None):
       return True
-    if not (self.post.timing == None):
+    if not (self.post.timing is None):
       if not (self.post.timing.getContent() == "build"):
         return True
     if not (self.post.build(self, os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), os.path.basename(self.directory.getContent())), os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent()), os.path.join(wd(), self.getContext().root.directory.getContent(), self.directory.getContent(), "install"), {}, variant)):
@@ -84,18 +84,18 @@ class Project(Element):
       
   def build(self, owner, variant):
     self.owner = owner
-    if not (self.dependencies == None):
+    if not (self.dependencies is None):
       self.dependencies.owner = self
-    if not (self.targets == None):
+    if not (self.targets is None):
       self.targets.owner = self
     if not (self.buildPre(variant)):
       self.context.log(self.node, "Pre build step failure!")
       return False
-    if not (self.dependencies == None):
+    if not (self.dependencies is None):
       if not (self.dependencies.build(self, variant)):
         self.context.log(self.node, "Dependency list build failure!")
         return False
-    if not (self.targets == None):
+    if not (self.targets is None):
       if not (self.targets.build(self, variant)):
         self.context.log(self.node, "Target list build failure!")
         return False
@@ -106,11 +106,11 @@ class Project(Element):
     path = os.path.join(distribution, variant.lower()).replace("\\", "/")
     if not (os.path.isdir(path)):
       os.makedirs(path, exist_ok=True)
-    if not (self.dependencies == None):
+    if not (self.dependencies is None):
       if not (self.dependencies.distribute(self, distribution, variant)):
         self.context.log(self.node, "Dependency list distribution failure!")
         return False
-    if not (self.targets == None):
+    if not (self.targets is None):
       if not (self.targets.distribute(self, distribution, variant)):
         self.context.log(self.node, "Target list distribution failure!")
         return False
@@ -143,14 +143,14 @@ class Project(Element):
     
   def getExports(self, imports, variant, need):
     exports = []
-    if (need == None):
+    if (need is None):
       return exports
     if (len(need) == 0):
       return exports
-    if not (self.dependencies == None):
+    if not (self.dependencies is None):
       if not (self.dependencies in need):
         exports = exports+self.dependencies.getExports(imports, variant, need)
-    if not (self.targets == None):
+    if not (self.targets is None):
       if not (self.targets in need):
         exports = exports+self.targets.getExports(imports, variant, need)
     return exports

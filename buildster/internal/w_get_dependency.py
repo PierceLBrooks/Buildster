@@ -18,12 +18,12 @@ class WGetDependency(RemoteDependency):
       self.string = string
     
   def build(self, owner, variant):
-    if (self.string == None):
+    if (self.string is None):
       return False
     content = self.string.getContent()
     installation = self.getPath(owner, None, "install")
     path = self.getPath(owner, None, "build")
-    if (content == None):
+    if (content is None):
       return False
     content = content.strip()
     if (len(content) == 0):
@@ -38,7 +38,7 @@ class WGetDependency(RemoteDependency):
     success = super(WGetDependency, self).build(owner, variant)
     if not (success):
       return False
-    if (self.instruction == None):
+    if (self.instruction is None):
       return False
     success = self.instruction.build(owner, path, self.subpath.getContent(), installation, self.importsContent, variant)
     if not (success):

@@ -30,7 +30,7 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.extracts) == 0):
       for i in range(len(self.extracts)):
         extract = self.extracts[i]
-        if (extract == None):
+        if (extract is None):
           continue
         if not (extract.perform(owner.getContext(), self.string.getContent())):
           return False
@@ -38,7 +38,7 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.copies) == 0):
       for i in range(len(self.copies)):
         copy = self.copies[i]
-        if (copy == None):
+        if (copy is None):
           continue
         if not (copy.perform(owner.getContext(), self.string.getContent())):
           return False
@@ -46,7 +46,7 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.deletes) == 0):
       for i in range(len(self.deletes)):
         delete = self.deletes[i]
-        if (delete == None):
+        if (delete is None):
           continue
         if not (delete.perform(owner.getContext(), self.string.getContent())):
           return False
@@ -54,7 +54,7 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.writes) == 0):
       for i in range(len(self.writes)):
         wrote = self.writes[i]
-        if (wrote == None):
+        if (wrote is None):
           continue
         if not (wrote.perform(owner.getContext(), self.string.getContent())):
           return False
@@ -62,7 +62,7 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.setters) == 0):
       for i in range(len(self.setters)):
         setter = self.setters[i]
-        if (setter == None):
+        if (setter is None):
           continue
         if not (setter.perform(owner.getContext(), self.string.getContent())):
           return False
@@ -70,14 +70,14 @@ class CommandBuildInstruction(BuildInstruction):
     if not (len(self.downloads) == 0):
       for i in range(len(self.downloads)):
         download = self.downloads[i]
-        if (download == None):
+        if (download is None):
           continue
         if not (download.perform(owner.getContext(), self.string.getContent())):
           return False
       mature = True
     if (mature):
       return True
-    if (self.string == None):
+    if (self.string is None):
       return False
     command = self.string.getContent().strip()
     if (len(command) == 0):

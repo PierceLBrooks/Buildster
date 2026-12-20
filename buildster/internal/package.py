@@ -34,7 +34,7 @@ class Package(Element):
     return True
     
   def getContent(self):
-    if (self.label == None):
+    if (self.label is None):
       return ""
     return self.label.getContent()
     

@@ -19,13 +19,13 @@ class Extractor(Performer):
       self.path = path
       
   def getContent(self):
-    if (self.path == None):
+    if (self.path is None):
       return ""
     return self.path.getContent()
     
   def perform(self, context, content):
     context.log(None, "Extracting \""+self.toString(self.path)+"\"...")
-    if (self.path == None):
+    if (self.path is None):
       return False
     content = self.getContent().strip()
     if (len(content) == 0):

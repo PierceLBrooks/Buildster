@@ -15,13 +15,13 @@ class Downloader(Performer):
       self.url = url
       
   def getContent(self):
-    if (self.url == None):
+    if (self.url is None):
       return ""
     return self.url.getContent()
     
   def perform(self, context, content):
     context.log(None, "Downloading \""+self.toString(self.url)+"\"...")
-    if (self.url == None):
+    if (self.url is None):
       return False
     content = self.getContent().strip()
     if (len(content) == 0):

@@ -12,8 +12,8 @@ class ShellsBuildInstruction(BuildInstruction):
     
   def build(self, owner, path, subpath, installation, imports, variant):
     length = len(self.shells)
-    if not (self.getPre() == None):
-      if not (self.getPre().timing == None):
+    if not (self.getPre() is None):
+      if not (self.getPre().timing is None):
         if (self.getPre().timing.getContent() == "build"):
           if not (self.getPre().build(owner, path, subpath, installation, imports, variant)):
             return False
@@ -27,8 +27,8 @@ class ShellsBuildInstruction(BuildInstruction):
       else:
         owner.getContext().log(self.node, str(type(self.shells[i])))
         return False
-    if not (self.getPost() == None):
-      if not (self.getPost().timing == None):
+    if not (self.getPost() is None):
+      if not (self.getPost().timing is None):
         if (self.getPost().timing.getContent() == "build"):
           if not (self.getPost().build(owner, path, subpath, installation, imports, variant)):
             return False

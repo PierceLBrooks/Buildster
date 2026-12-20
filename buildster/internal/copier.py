@@ -25,15 +25,15 @@ class Copier(Performer):
       self.rename = rename
       
   def perform(self, context, content):
-    if ((self.source == None) or (self.destination == None)):
+    if ((self.source == None) or (self.destination is None)):
       return False
     context.log(None, "Copying from \""+self.source.getContent().strip()+"\" to \""+self.destination.getContent().strip()+"\"...")
     source = self.source.getContent().strip()
     destination = self.destination.getContent().strip()
     rename = None
-    if not (self.rename == None):
+    if not (self.rename is None):
       rename = self.rename.getContent().strip()
-    if ((os.path.isdir(source)) or ((os.path.isdir(os.path.join(str(context.work), source))) and not (context.work == None))):
+    if ((os.path.isdir(source)) or ((os.path.isdir(os.path.join(str(context.work), source))) and not (context.work is None))):
       if not (os.path.isdir(source)):
         source = os.path.join(context.work, source)
       check = os.path.isdir(destination)
@@ -43,7 +43,7 @@ class Copier(Performer):
           names.append(os.path.join(root, name))
         for name in files:
           temp = None
-          if (rename == None):
+          if (rename is None):
             if not (check):
               temp = os.path.join(destination, name)
             else:
@@ -59,7 +59,7 @@ class Copier(Performer):
         for root, folders, files in os.walk(folder):
           for name in files:
             temp = None
-            if (rename == None):
+            if (rename is None):
               if not (check):
                 temp = os.path.join(destination, os.path.basename(folder), os.path.relpath(root, folder), name)
               else:
@@ -78,7 +78,7 @@ class Copier(Performer):
             for name in names:
               if (fnmatch.fnmatch(name, str(os.path.basename(source)))):
                 temp = None
-                if (rename == None):
+                if (rename is None):
                   temp = os.path.join(destination, os.path.relpath(root, os.path.dirname(source)), name)
                 else:
                   temp = os.path.join(destination, os.path.relpath(root, os.path.dirname(source)), rename)

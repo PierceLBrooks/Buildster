@@ -23,12 +23,12 @@ class TargetList(List):
     for i in range(length):
       if (isinstance(self.content[i], Target)):
         if ("BUILDSTER_BUILD" in context.data):
-          if not (self.content[i].label == None):
+          if not (self.content[i].label is None):
             if not (self.content[i].label.getContent() == context.data["BUILDSTER_BUILD"]):
-              if not (self.content[i].imports == None):
+              if not (self.content[i].imports is None):
                 if not (self.content[i].imports.doImport(self.content[i], variant)):
                   return False
-              if not (self.content[i].exports == None):
+              if not (self.content[i].exports is None):
                 if not (self.content[i].exports.doExport(self.content[i], variant)):
                   return False
               continue
@@ -61,7 +61,7 @@ class TargetList(List):
     return super(TargetList, self).add(target)
     
   def getExports(self, imports, variant, need):
-    if (need == None):
+    if (need is None):
       return self.owner.getExports(imports, variant, [self])
     if (len(need) == 0):
       return self.owner.getExports(imports, variant, [self])
@@ -81,12 +81,12 @@ class TargetList(List):
     return self
     
   def getDependencies(self):
-    if (self.owner == None):
+    if (self.owner is None):
       return None
     return self.owner.getDependencies()
     
   def getContext(self):
-    if (self.owner == None):
+    if (self.owner is None):
       return None
     return self.owner.getContext()
     

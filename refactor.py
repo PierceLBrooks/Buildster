@@ -15,10 +15,10 @@ def run(source, target):
     if (line.startswith("def ")):
       break
     if (line.startswith("class ")):
-      if not (object == None):
+      if not (object is None):
         objects[object[0]] = object
       object = []
-    if (object == None):
+    if (object is None):
       headers.append(line)
     else:
       object.append(line)
@@ -53,7 +53,7 @@ def run(source, target):
         if (name in line):
           temp = ""
           break
-      if (temp == None):
+      if (temp is None):
         continue
       if (name.upper() == name):
         temp += name.lower()

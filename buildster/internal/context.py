@@ -504,7 +504,7 @@ class Context(Element):
     self.log(self.node, "CONTEXT_BUILD_BEGIN\n")
     self.data["BUILDSTER_VARIANT"] = variant
     for i in range(len(self.projects)):
-      if (self.projects[i] == None):
+      if (self.projects[i] is None):
         continue
       self.project = self.projects[i]
       if not (self.projects[i].build(self, variant)):
@@ -520,7 +520,7 @@ class Context(Element):
     self.tier = None
     self.log(self.node, "CONTEXT_DISTRIBUTE_BEGIN\n")
     for i in range(len(self.projects)):
-      if (self.projects[i] == None):
+      if (self.projects[i] is None):
         continue
       self.project = self.projects[i]
       if not (self.projects[i].distribute(self, os.path.join(wd(), self.root.directory.getContent(), distribution).replace("\\", "/"), variant)):
@@ -535,18 +535,18 @@ class Context(Element):
   def check(self, node, parent, parents = None):
     tag = node.tag
     if (tag == "label"):
-      if (parent == None):
+      if (parent is None):
         return True
-    if not (parents == None):
+    if not (parents is None):
       parents = copy.deepcopy(parents)
       for i in range(len(parents)):
-        if (parents[i] == None):
+        if (parents[i] is None):
           continue
         parents[i] = parents[i].tag
     if not (tag in self.nodeTags):
       self.record(node, "Node Tag Error @ (\""+str(tag)+"\" | \""+str(parents)+"\")...")
       return False
-    if (parent == None):
+    if (parent is None):
       if (tag in self.nodeParents):
         self.record(node, "Node Parent Error 1 @ (\""+str(tag)+"\" | \""+str(parents)+"\")...")
         return False
@@ -600,14 +600,14 @@ class Context(Element):
     
   def log(self, node, message):
     tag = ""
-    if not (node == None):
+    if not (node is None):
       tag = "\\"+node.tag+"/|"
     now = datetime.now()
     if not (self.debug):
       return
     self.logs.append(tag+now.strftime("%d-%m-%Y@%H:%M:%S")+"\n")
     print(self.logs[len(self.logs)-1])
-    if (self.tier == None):
+    if (self.tier is None):
       self.logs.append("\""+str(message.strip())+"\"\n")
       print(self.logs[len(self.logs)-1])
       return

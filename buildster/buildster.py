@@ -190,7 +190,7 @@ def handle(context, node, tier, parents):
   element = None
   state = [node, tier, parents]
   null = [True, "", {}]
-  if (node == None):
+  if (node is None):
     return null
   tag = node.tag.lower()
   context.tier = tier
@@ -236,9 +236,9 @@ def handle(context, node, tier, parents):
             output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
           for key in call[2]:
             value = call[2][key]
-            if not (value == None):
+            if not (value is None):
               for i in range(len(value)):
-                if not (value[i] == None):
+                if not (value[i] is None):
                   if (child.tag in context.conditionals):
                     if not (key in elements):
                       elements[key] = []
@@ -267,9 +267,9 @@ def handle(context, node, tier, parents):
                 output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
               for key in call[2]:
                 value = call[2][key]
-                if not (value == None):
+                if not (value is None):
                   for i in range(len(value)):
-                    if not (value[i] == None):
+                    if not (value[i] is None):
                       if (child.tag in context.conditionals):
                         if not (key in elements):
                           elements[key] = []
@@ -302,9 +302,9 @@ def handle(context, node, tier, parents):
                 output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
               for key in call[2]:
                 value = call[2][key]
-                if not (value == None):
+                if not (value is None):
                   for i in range(len(value)):
-                    if not (value[i] == None):
+                    if not (value[i] is None):
                       if (child.tag in context.conditionals):
                         if not (key in elements):
                           elements[key] = []
@@ -323,7 +323,7 @@ def handle(context, node, tier, parents):
           if (child.tag == "exists"):
             exists = child
             break
-        if not (exists == None):
+        if not (exists is None):
           call = handle(context, exists, tier+1, parents+[node])
           if not (call[0]):
             context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\"!\n")
@@ -343,9 +343,9 @@ def handle(context, node, tier, parents):
                   output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
                 for key in call[2]:
                   value = call[2][key]
-                  if not (value == None):
+                  if not (value is None):
                     for i in range(len(value)):
-                      if not (value[i] == None):
+                      if not (value[i] is None):
                         if (child.tag in context.conditionals):
                           if not (key in elements):
                             elements[key] = []
@@ -381,9 +381,9 @@ def handle(context, node, tier, parents):
                 output.append([ensure(call[1]).strip(), ensure(child.tail).strip()])
               for key in call[2]:
                 value = call[2][key]
-                if not (value == None):
+                if not (value is None):
                   for i in range(len(value)):
-                    if not (value[i] == None):
+                    if not (value[i] is None):
                       if (child.tag in context.conditionals):
                         if not (key in elements):
                           elements[key] = []
@@ -396,7 +396,7 @@ def handle(context, node, tier, parents):
           elif (child.tag == "default"):
             default = child
         if not (children):
-          if not (default == None):
+          if not (default is None):
             context.tier = tier
             call = handle(context, default, tier+1, parents+[node])
             if not (call[0]):
@@ -408,9 +408,9 @@ def handle(context, node, tier, parents):
                 output.append([ensure(call[1]).strip(), ensure(default.tail).strip()])
               for key in call[2]:
                 value = call[2][key]
-                if not (value == None):
+                if not (value is None):
                   for i in range(len(value)):
-                    if not (value[i] == None):
+                    if not (value[i] is None):
                       if (default.tag in context.conditionals):
                         if not (key in elements):
                           elements[key] = []
@@ -441,7 +441,7 @@ def handle(context, node, tier, parents):
               if (child.tag == "exists"):
                 exists = child
                 break
-            if not (exists == None):
+            if not (exists is None):
               call = handle(context, exists, tier, parents+[node])
               if (call[0]):
                 context.log(node, "A \"if_exists\" node was blocked by a descendant \"exists\" from within its \"else\"!\n")
@@ -490,7 +490,7 @@ def handle(context, node, tier, parents):
       context.project = element
       context.project.node = node
       context.nodes[node] = element
-      if not (context.root == None):
+      if not (context.root is None):
         element.parent = context.root
         context.parents[node] = context.root.node
     elif (tag == "dependencies"):
@@ -627,9 +627,9 @@ def handle(context, node, tier, parents):
           output.append([ensure(call[1]).strip(), ensure(child.tail)])
       for key in call[2]:
         value = call[2][key]
-        if not (value == None):
+        if not (value is None):
           for i in range(len(value)):
-            if not (value[i] == None):
+            if not (value[i] is None):
               if (child.tag in context.conditionals):
                 if not (key in elements):
                   elements[key] = []
@@ -688,7 +688,7 @@ def handle(context, node, tier, parents):
           elements["dependency"] = None
         context.log(node, element.toString()+"\n")
         project = get_parent(parents, "project")
-        if (parent == None):
+        if (parent is None):
           project = context.project
         context.nodes[node] = element
         context.parents[node] = project
@@ -704,7 +704,7 @@ def handle(context, node, tier, parents):
             element = remote
             break
           elements["remote"] = None
-        if (element == None):
+        if (element is None):
           context.record(node, "Dependency polymorphism resolution failure!")
         if ("subpath" in elements):
           for subpath in elements["subpath"]:
@@ -742,7 +742,7 @@ def handle(context, node, tier, parents):
           elements["target"] = None
         context.log(node, element.toString()+"\n")
         project = get_parent(parents, "project")
-        if (parent == None):
+        if (parent is None):
           project = context.project
         context.nodes[node] = element
         context.parents[node] = project
@@ -825,7 +825,7 @@ def handle(context, node, tier, parents):
         output = ensure(node.text)+flatten(output).strip()
         element = Label()
         element.string = String(output.strip())
-        if not (parent == None):
+        if not (parent is None):
           if not (element.getContent() in context.labels):
             context.nodes[node] = element
             context.labels[element.getContent()] = element
@@ -985,7 +985,7 @@ def handle(context, node, tier, parents):
         if ("pre" in elements):
           for pre in elements["pre"]:
             element.pre = pre
-            if not (pre.timing == None):
+            if not (pre.timing is None):
               if (pre.timing.getContent() == "parse"):
                 if not (pre.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, context.variant)):
                   context.error = "Parse time pre build stop failure!"
@@ -994,7 +994,7 @@ def handle(context, node, tier, parents):
         if ("post" in elements):
           for post in elements["post"]:
             element.post = post
-            if not (post.timing == None):
+            if not (post.timing is None):
               if (post.timing.getContent() == "parse"):
                 if not (post.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, context.variant)):
                   context.error = "Parse time post build stop failure!"
@@ -1146,7 +1146,7 @@ def handle(context, node, tier, parents):
         command = shlex.split(output.strip())
         output = execute_command(command, context.environment).strip()
         #print(output)
-        if (output == None):
+        if (output is None):
           output = ""
       elif (tag == "escape"):
         output = ensure(node.text)+flatten(output).strip()
@@ -1231,17 +1231,17 @@ def handle(context, node, tier, parents):
             for i in range(len(deepcopy(others))):
               other = others[i]
               if (other in context.nodes):
-                if not (context.nodes[other].parent == None):
+                if not (context.nodes[other].parent is None):
                   if not (context.nodes[other].parent.node in others):
                     others.append(context.nodes[other].parent.node)
         dependency = get_parent(others, "dependency")
-        if not (dependency == None):
+        if not (dependency is None):
           label = get_child(dependency, "label")
-          if not (label == None):
+          if not (label is None):
             project = get_parent(others, "project")
-            if (project == None):
+            if (project is None):
               project = context.project.node
-            if not (project == None):
+            if not (project is None):
               temp = handle(context, label, tier, [dependency])
               output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"], "install", "dependencies", temp[1], context.variant.lower())).replace("\\", "/")
             else:
@@ -1252,13 +1252,13 @@ def handle(context, node, tier, parents):
             result = False
         else:
           target = get_parent(others, "target")
-          if not (target == None):
+          if not (target is None):
             label = get_child(target, "label")
-            if not (label == None):
+            if not (label is None):
               project = get_parent(others, "project")
-              if (project == None):
+              if (project is None):
                 project = context.project.node
-              if not (project == None):
+              if not (project is None):
                 temp = handle(context, label, tier, [target])
                 output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"], "install", "targets", temp[1], context.variant.lower())).replace("\\", "/")
               else:
@@ -1269,7 +1269,7 @@ def handle(context, node, tier, parents):
               result = False
           else:
             project = get_parent(others, "project")
-            if not (project == None):
+            if not (project is None):
               output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"])).replace("\\", "/")
             else:
               context.record(node, "No \"dependency\", \"target\", or \"project\" ancestor with \"install\" substitution!\n")
@@ -1289,22 +1289,22 @@ def handle(context, node, tier, parents):
             for i in range(len(deepcopy(others))):
               other = others[i]
               if (other in context.nodes):
-                if not (context.nodes[other].parent == None):
+                if not (context.nodes[other].parent is None):
                   if not (context.nodes[other].parent.node in others):
                     others.append(context.nodes[other].parent.node)
         dependency = get_parent(others, "dependency")
-        if not (dependency == None):
+        if not (dependency is None):
           local = get_child(dependency, "local")
-          if not (local == None):
+          if not (local is None):
             temp = handle(context, get_child(local, "path"), tier, [local])
             output = flatten(temp[1]).strip().replace("\\", "/")
           else:
             label = get_child(dependency, "label")
-            if not (label == None):
+            if not (label is None):
               project = get_parent(others, "project")
-              if (project == None):
+              if (project is None):
                 project = context.project.node
-              if not (project == None):
+              if not (project is None):
                 temp = handle(context, label, tier, [dependency])
                 output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"], "build", "dependencies", temp[1].strip())).replace("\\", "/")
               else:
@@ -1315,13 +1315,13 @@ def handle(context, node, tier, parents):
               result = False
         else:
           target = get_parent(others, "target")
-          if not (target == None):
+          if not (target is None):
             label = get_child(target, "label")
-            if not (label == None):
+            if not (label is None):
               project = get_parent(others, "project")
-              if (project == None):
+              if (project is None):
                 project = context.project.node
-              if not (project == None):
+              if not (project is None):
                 temp = handle(context, label, tier, [target])
                 output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"], temp[1])).replace("\\", "/")
               else:
@@ -1332,7 +1332,7 @@ def handle(context, node, tier, parents):
               result = False
           else:
             project = get_parent(others, "project")
-            if not (project == None):
+            if not (project is None):
               output = adjust(os.path.join(wd(), context.root.directory.getContent(), project.attrib["directory"])).replace("\\", "/")
             else:
               context.record(node, "No \"dependency\", \"target\", or \"project\" ancestor with \"origin\" substitution!\n")
@@ -1353,13 +1353,13 @@ def handle(context, node, tier, parents):
             element.instructions.append(value)
         if (parent.tag == "project"):
           context.projects[len(context.projects)-1].pre = element
-          if not (element.timing == None):
+          if not (element.timing is None):
             if (element.timing.getContent() == "discover"):
               context.projects[len(context.projects)-1].buildPre(context.variant)
           else:
             context.projects[len(context.projects)-1].buildPre(context.variant)
         else:
-          if not (element.timing == None):
+          if not (element.timing is None):
             if (element.timing.getContent() == "discover"):
               if not (element.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, context.variant)):
                 context.error = "Discover time pre build stop failure!"
@@ -1369,13 +1369,13 @@ def handle(context, node, tier, parents):
             element.instructions.append(value)
         if (parent.tag == "project"):
           context.projects[len(context.projects)-1].post = element
-          if not (element.timing == None):
+          if not (element.timing is None):
             if (element.timing.getContent() == "discover"):
               context.projects[len(context.projects)-1].buildPost(context.variant)
           else:
             context.projects[len(context.projects)-1].buildPost(context.variant)
         else:
-          if not (element.timing == None):
+          if not (element.timing is None):
             if (element.timing.getContent() == "discover"):
               if not (element.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, context.variant)):
                 context.error = "Discover time post build stop failure!"
@@ -1409,7 +1409,7 @@ def handle(context, node, tier, parents):
         if ("pre" in elements):
           for pre in elements["pre"]:
             element.pre = pre
-            if not (pre.timing == None):
+            if not (pre.timing is None):
               if (pre.timing.getContent() == "parse"):
                 element.buildPre(context.variant)
             else:
@@ -1419,7 +1419,7 @@ def handle(context, node, tier, parents):
         if ("post" in elements):
           for post in elements["post"]:
             element.post = post
-            if not (post.timing == None):
+            if not (post.timing is None):
               if (post.timing.getContent() == "parse"):
                 element.buildPost(context.variant)
             else:
@@ -1492,7 +1492,7 @@ def handle(context, node, tier, parents):
         if ("pre" in elements):
           for pre in elements["pre"]:
             element.pre = pre
-            if not (pre.timing == None):
+            if not (pre.timing is None):
               if (pre.timing.getContent() == "parse"):
                 if not (pre.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, variant)):
                   context.error = "Parse time pre build stop failure!"
@@ -1501,7 +1501,7 @@ def handle(context, node, tier, parents):
         if ("post" in elements):
           for post in elements["post"]:
             element.post = post
-            if not (post.timing == None):
+            if not (post.timing is None):
               if (post.timing.getContent() == "parse"):
                 if not (post.build(context.project, os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), os.path.basename(context.project.directory.getContent())), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent()), os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), "install"), {}, variant)):
                   context.error = "Parse time post build stop failure!"
@@ -1526,10 +1526,10 @@ def handle(context, node, tier, parents):
             element.value = value
             break
           elements["value"] = None
-        if not (element.key == None):
+        if not (element.key is None):
           key = element.key.getContent()
           if not (key in context.data):
-            if not (element.value == None):
+            if not (element.value is None):
               value = element.value.getContent()
               context.data[key] = value
       elif (tag == "search"):
@@ -1545,7 +1545,7 @@ def handle(context, node, tier, parents):
             terms = term.getContent().strip()
             break
           elements["term"] = None
-        if not ((roots == None) or (terms == None)):
+        if not ((roots == None) or (terms is None)):
           output = None
           for root, folders, files in os.walk(roots):
             if (types == "file"):
@@ -1553,16 +1553,16 @@ def handle(context, node, tier, parents):
                 if (name == terms):
                   output = os.path.join(root, name)
                   break
-              if not (output == None):
+              if not (output is None):
                 break
-          if (output == None):
+          if (output is None):
             output = ""
         else:
           output = ""
       else:
         success = False
     if (success):
-      if not (element == None):
+      if not (element is None):
         element.node = node
         if (type(element) == Project):
           if not (element in context.projects):
@@ -1586,7 +1586,7 @@ def handle(context, node, tier, parents):
           context.log(node, output+"\n")
   else:
     result = False
-  if not (context.error == None):
+  if not (context.error is None):
     context.record(node, str(context.error))
     result = False
   if not (result):
@@ -1595,8 +1595,8 @@ def handle(context, node, tier, parents):
   else:
     if not (node in context.nodes):
       context.nodes[node] = element
-    if not (element == None):
-      if (element.parent == None):
+    if not (element is None):
+      if (element.parent is None):
         parent = get_parent(parents, None)
         if (parent in context.nodes):
           element.parent = context.nodes[parent]
@@ -1610,13 +1610,13 @@ def handle(context, node, tier, parents):
             parent = context.project.node
           elif ("targetlist" in str(type(element)).lower()):
             parent = context.project.node
-        if not (parent == None):
+        if not (parent is None):
           if (parent in context.nodes):
             element.parent = context.nodes[parent]
   #context.log(node, "NODE_END\n")
   for key in context.parents:
     if (key in context.nodes):
-      if not (context.nodes[key] == None):
+      if not (context.nodes[key] is None):
         parent = None
         if ("xml" in str(type(context.nodes[key].parent)).lower()):
           if (context.nodes[key].parent in context.nodes):
@@ -1625,12 +1625,12 @@ def handle(context, node, tier, parents):
           parents = get_parents(context.nodes[key])
           if (len(parents) == 0):
             parent = context.nodes[context.parents[key]]
-            if (context.nodes[key].parent == None):
+            if (context.nodes[key].parent is None):
               context.nodes[key].parent = parent
           else:
             parent = parents[len(parents)-1]
         """
-        if ((context.nodes[key].parent == None) or not ("project" in str(type(parent)).lower())):
+        if ((context.nodes[key].parent is None) or not ("project" in str(type(parent)).lower())):
           parent = None
           if ("dependency" in str(type(context.nodes[key])).lower()):
             parent = context.project.node
@@ -1638,7 +1638,7 @@ def handle(context, node, tier, parents):
             parent = context.project.node
           else:
             parent = get_child(context.nodes[key].node, "dependency")
-            if not (parent == None):
+            if not (parent is None):
               if ("dependency" in str(type(parent)).lower()):
                 parent = context.project.node
               elif ("target" in str(type(parent)).lower()):
@@ -1647,14 +1647,14 @@ def handle(context, node, tier, parents):
                 parent = None
             else:
               parent = get_child(context.nodes[key].node, "target")
-              if not (parent == None):
+              if not (parent is None):
                 if ("dependency" in str(type(parent)).lower()):
                   parent = context.project.node
                 elif ("target" in str(type(parent)).lower()):
                   parent = context.project.node
                 else:
                   parent = None
-          if not (parent == None):
+          if not (parent is None):
             if (parent in context.nodes):
               context.nodes[key].parent = context.nodes[parent]
         """
@@ -1723,7 +1723,7 @@ def run(target, data, environment):
               final = final[0]
             if not (os.path.exists(final)):
               final = None
-          if not (final == None):
+          if not (final is None):
             target = final
     if not (os.path.exists(target)):
       if (sys.flags.debug):
@@ -1761,7 +1761,7 @@ def run(target, data, environment):
     elements = result[2]
     for key in context.parents:
       if (key in context.nodes):
-        if not (context.nodes[key] == None):
+        if not (context.nodes[key] is None):
           parent = None
           if ("xml" in str(type(context.nodes[key].parent)).lower()):
             if (context.nodes[key].parent in context.nodes):
@@ -1770,7 +1770,7 @@ def run(target, data, environment):
             parents = get_parents(context.nodes[key])
             if (len(parents) == 0):
               parent = context.nodes[context.parents[key]]
-              if (context.nodes[key].parent == None):
+              if (context.nodes[key].parent is None):
                 context.nodes[key].parent = parent
             else:
               parent = parents[len(parents)-1]
@@ -1793,7 +1793,7 @@ def main(environment = None):
       data = []
       if (length > 2):
         data = arguments[2:]
-      if (environment == None):
+      if (environment is None):
         environment = os.environ.copy()
       code = run(arguments[1].strip(), data, environment)
       if not (code):

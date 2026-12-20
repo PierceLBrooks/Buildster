@@ -33,11 +33,11 @@ class Dependency(Build):
     
   def build(self, owner, variant):
     success = True
-    if not (self.imports == None):
+    if not (self.imports is None):
       success = self.imports.doImport(self, variant)
     if not (success):
       return False
-    if not (self.exports == None):
+    if not (self.exports is None):
       success = self.exports.doExport(self, variant)
     if not (success):
       return False

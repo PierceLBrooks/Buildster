@@ -21,7 +21,7 @@ class LocalDependency(Dependency):
     success = super(LocalDependency, self).build(owner, variant)
     if not (success):
       return False
-    if (self.instruction == None):
+    if (self.instruction is None):
       return False
     success = self.instruction.build(owner, path, self.subpath.getContent(), installation, self.importsContent, variant)
     if not (success):

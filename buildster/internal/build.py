@@ -29,11 +29,11 @@ class Export(Object):
       
   def doExport(self, owner, variant):
     exceptions = None
-    if not (self.exceptions == None):
+    if not (self.exceptions is None):
       exceptions = self.exceptions.getContent()
     if not (isinstance(owner, Build)):
       return False
-    if not (exceptions == None):
+    if not (exceptions is None):
       if (owner.getLabel() in exceptions):
         return True
     owner.addExport(self, variant, exceptions)
@@ -50,7 +50,7 @@ class Import(Object):
       self.label = label
       
   def getContent(self):
-    if (self.label == None):
+    if (self.label is None):
       return ""
     return self.label.getContent()
     
@@ -74,10 +74,10 @@ class Build(Element):
     
   def filterExports(self, exportsContent, need):
     content = {}
-    if not (need == None):
+    if not (need is None):
       if (isinstance(need, Build)):
         for key in exportsContent:
-          if not (exportsContent[key][2] == None):
+          if not (exportsContent[key][2] is None):
             if not (need.getLabel() in exportsContent[key][2]):
               content[key] = exportsContent[key]
           else:

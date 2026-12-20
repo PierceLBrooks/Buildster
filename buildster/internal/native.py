@@ -17,7 +17,7 @@ class Native(Element):
     return True
     
   def getContent(self):
-    if (self.string == None):
+    if (self.string is None):
       return ""
     return self.string.getContent()
     

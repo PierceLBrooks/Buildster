@@ -28,12 +28,12 @@ def which(program):
 
 def retrieve(context, url, path = None):
   success = True
-  if (url == None):
+  if (url is None):
     success = False
-  if (path == None):
+  if (path is None):
     path = os.getcwd()
-    if not (context == None):
-      if not (context.work == None):
+    if not (context is None):
+      if not (context.work is None):
         path = context.work
     if not (os.path.isdir(path)):
       success = False
@@ -107,7 +107,7 @@ def read(path):
 
 def flatten(output, prefix = "", suffix = ""):
   final = ""
-  if (output == None):
+  if (output is None):
     return final
   for i in range(len(output)):
     temp = output[i]
@@ -118,7 +118,7 @@ def flatten(output, prefix = "", suffix = ""):
   return final
 
 def ensure(string):
-  if (string == None):
+  if (string is None):
     return ""
   if (type(string) == list):
     return flatten(string)
@@ -160,8 +160,8 @@ def move(source, destination, context = None, rename = None):
   index = -1
   try:
     if not (os.path.exists(source)):
-      if not (context == None):
-        if not (context.work == None):
+      if not (context is None):
+        if not (context.work is None):
           if ("*" in source):
             if (os.path.isdir(context.work)):
               for root, folders, files in os.walk(context.work):
@@ -184,11 +184,11 @@ def move(source, destination, context = None, rename = None):
       extension = src[index:]
     if (os.path.exists(destination)):
       if (os.path.isdir(destination)):
-        if (rename == None):
+        if (rename is None):
           dst += os.path.join(destination, os.path.basename(source))
         else:
           dst += os.path.join(destination, rename)
-          if not (extension == None):
+          if not (extension is None):
             if not (dst.endswith(extension)):
               dst += extension
       else:
@@ -197,12 +197,12 @@ def move(source, destination, context = None, rename = None):
       if not (os.path.isdir(os.path.dirname(destination))):
         if (contains(wd(), os.path.dirname(destination))):
           os.makedirs(os.path.dirname(destination), exist_ok=True)
-          if (rename == None):
+          if (rename is None):
             dst = destination
           else:
             os.makedirs(destination, exist_ok=True)
             dst = os.path.join(destination, rename)
-            if not (extension == None):
+            if not (extension is None):
               if not (dst.endswith(extension)):
                 dst += extension
     if (success):
@@ -226,7 +226,7 @@ def move(source, destination, context = None, rename = None):
     status = os.stat(src)
     chmod(dst, status.st_mode)
   else:
-    if not (context == None):
+    if not (context is None):
       context.log(None, "\""+src+"\" -> \""+dst+"\"")
   return success
   
@@ -281,14 +281,14 @@ def adjust(path):
   
 def get_parents(node):
   parents = []
-  if (node == None):
+  if (node is None):
     return parents
   parent = node.parent
-  while not (parent == None):
+  while not (parent is None):
     if ("xml" in str(type(parent))):
       parents.append(parent)
       break
-    if (parent.node == None):
+    if (parent.node is None):
       break
     if (parent.node in parents):
       break
@@ -302,8 +302,8 @@ def get_parent(parents, tag):
     return None
   for i in range(length):
     temp = (length-1)-i
-    if not (parents[temp] == None):
-      if not (tag == None):
+    if not (parents[temp] is None):
+      if not (tag is None):
         if (parents[temp].tag == tag):
           return parents[temp]
       else:
@@ -315,7 +315,7 @@ def get_child(node, tag):
     if (child.tag == tag):
       return child
     temp = get_child(child, tag)
-    if not (temp == None):
+    if not (temp is None):
       return temp
   return None
   
@@ -330,7 +330,7 @@ def execute_command(command, environment = None, visibility = True):
     process = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     while True:
       line = process.stdout.readline()
-      if ((len(line) == 0) and not (process.poll() == None)):
+      if ((len(line) == 0) and not (process.poll() is None)):
         break
       line = line.decode("UTF-8").strip()
       if (visibility):
@@ -342,7 +342,7 @@ def execute_command(command, environment = None, visibility = True):
   except:
     if (sys.flags.debug):
       logging.error(traceback.format_exc())
-  if (result == None):
+  if (result is None):
     return ""
   return result
 
@@ -378,15 +378,15 @@ def cmake_configure(generator, architecture, arguments, source, path, installati
   length = len(arguments)
   command = []
   command.append("cmake")
-  if not (generator == None):
+  if not (generator is None):
     command.append("-G")
     command.append(generator)
-  if not (architecture == None):
+  if not (architecture is None):
     command.append("-A")
     command.append(architecture)
   for i in range(length):
     command.append(arguments[i])
-  if (variant == None):
+  if (variant is None):
     command.append("-DCMAKE_INSTALL_PREFIX="+installation.replace("\\", "/"))
   else:
     command.append("-DCMAKE_INSTALL_PREFIX="+os.path.join(installation, variant.lower()).replace("\\", "/"))
@@ -405,13 +405,13 @@ def cmake_build(context, path, variant, natives, parallel, environment = None, g
   command.append("cmake")
   command.append("--build")
   command.append(path)
-  if not (variant == None):
+  if not (variant is None):
     command.append("--config")
     command.append(variant)
-  if not (parallel == None):
-    if not (generator == None):
+  if not (parallel is None):
+    if not (generator is None):
       if ("MinGW" in generator):
-        if ((natives == None) or (len(natives) == 0)):
+        if ((natives is None) or (len(natives) == 0)):
           command.append("--")
           command.append("-j"+str(parallel))
         else:
@@ -423,7 +423,7 @@ def cmake_build(context, path, variant, natives, parallel, environment = None, g
     else:
       command.append("--parallel")
       command.append(parallel)
-  if not (natives == None):
+  if not (natives is None):
     length = len(natives)
     if (length > 0):
       command.append("--")
@@ -439,15 +439,15 @@ def cmake_install(context, path, variant, installation, natives, parallel, envir
   command.append("cmake")
   command.append("--build")
   command.append(path)
-  if not (variant == None):
+  if not (variant is None):
     command.append("--config")
     command.append(variant)
   command.append("--target")
   command.append("install")
-  if not (parallel == None):
-    if not (generator == None):
+  if not (parallel is None):
+    if not (generator is None):
       if ("MinGW" in generator):
-        if ((natives == None) or (len(natives) == 0)):
+        if ((natives is None) or (len(natives) == 0)):
           command.append("--")
           command.append("-j"+str(parallel))
         else:
@@ -459,7 +459,7 @@ def cmake_install(context, path, variant, installation, natives, parallel, envir
     else:
       command.append("--parallel")
       command.append(parallel)
-  if not (natives == None):
+  if not (natives is None):
     length = len(natives)
     if (length > 0):
       command.append("--")

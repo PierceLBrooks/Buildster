@@ -14,7 +14,7 @@ class CopierSource(Object):
       self.path = path
       
   def getContent(self):
-    if (self.path == None):
+    if (self.path is None):
       return ""
     return self.path.getContent()
     

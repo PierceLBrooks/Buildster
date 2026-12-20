@@ -22,11 +22,11 @@ class GitRepoDependency(RemoteDependency):
       self.credentials = credentials
     
   def clone(self, owner, path):
-    if (self.url == None):
+    if (self.url is None):
       return False
-    if (self.branch == None):
+    if (self.branch is None):
       return False
-    if (self.label == None):
+    if (self.label is None):
       return False
     if not (os.path.isdir(path)):
       result = git_clone(self.url.getContent(), path)
@@ -49,7 +49,7 @@ class GitRepoDependency(RemoteDependency):
     success = super(GitRepoDependency, self).build(owner, variant)
     if not (success):
       return False
-    if (self.instruction == None):
+    if (self.instruction is None):
       return False
     success = self.instruction.build(owner, path, self.subpath.getContent(), installation, self.importsContent, variant)
     if not (success):

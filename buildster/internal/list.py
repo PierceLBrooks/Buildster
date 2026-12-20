@@ -17,7 +17,7 @@ class List(Element):
     return True
     
   def add(self, content):
-    if not (content == None):
+    if not (content is None):
       if (type(content) == list):
         length = len(content)
         for i in range(length):

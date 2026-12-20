@@ -14,7 +14,7 @@ class Key(Object):
       self.string = string
       
   def getContent(self):
-    if (self.string == None):
+    if (self.string is None):
       return ""
     return self.string.getContent()
     

@@ -28,11 +28,11 @@ class CmakeBuildInstruction(BuildInstruction):
       self.parallel = parallel
       
   def build(self, owner, path, subpath, installation, imports, variant):
-    if (self.generator == None):
+    if (self.generator is None):
       return False
-    if (self.source == None):
+    if (self.source is None):
       return False
-    if (self.arguments == None):
+    if (self.arguments is None):
       return False
     cmake = self.getPath(path, subpath)
     arguments = self.arguments.getContent()
@@ -47,8 +47,8 @@ class CmakeBuildInstruction(BuildInstruction):
               arguments.append("-D"+key+"=\""+export[key][1].replace("\\", "/")+"\"")
             else:
               arguments.append("-D"+key+"="+export[key][1].replace("\\", "/"))
-    if not (self.getPre() == None):
-      if not (self.getPre().timing == None):
+    if not (self.getPre() is None):
+      if not (self.getPre().timing is None):
         if (self.getPre().timing.getContent() == "build"):
           if not (self.getPre().build(owner, path, subpath, installation, imports, variant)):
             return False
@@ -57,8 +57,8 @@ class CmakeBuildInstruction(BuildInstruction):
           return False
     if not (self.buildVariant(owner, arguments, cmake, installation, variant)):
       return False
-    if not (self.getPost() == None):
-      if not (self.getPost().timing == None):
+    if not (self.getPost() is None):
+      if not (self.getPost().timing is None):
         if (self.getPost().timing.getContent() == "build"):
           if not (self.getPost().build(owner, path, subpath, installation, imports, variant)):
             return False
@@ -72,11 +72,11 @@ class CmakeBuildInstruction(BuildInstruction):
     natives = None
     architecture = None
     generator = None
-    if not (self.generator == None):
+    if not (self.generator is None):
       generator = self.generator.getContent()
-      if not (self.generator.architecture == None):
+      if not (self.generator.architecture is None):
         architecture = self.generator.architecture.getContent()
-    if not (self.natives == None):
+    if not (self.natives is None):
       natives = self.natives.getContent()
       for i in range(len(natives)):
         natives[i] = natives[i].strip()
@@ -84,7 +84,7 @@ class CmakeBuildInstruction(BuildInstruction):
           natives[i] = None
       while (None in natives):
         natives.remove(None)
-    if not (self.parallel == None):
+    if not (self.parallel is None):
       parallel = self.parallel.getContent()
     path = os.path.join(cmake, variant.lower()).replace("\\", "/")
     result = cmake_configure(generator, architecture, arguments+["-DCMAKE_BUILD_TYPE="+variant], os.path.join(path, "..", self.source.getContent()).replace("\\", "/"), path, installation, variant)
@@ -103,10 +103,10 @@ class CmakeBuildInstruction(BuildInstruction):
     parallel = None
     natives = None
     generator = None
-    if (generator == None):
-      if not (self.generator == None):
+    if (generator is None):
+      if not (self.generator is None):
         generator = self.generator.getContent().strip()
-    if not (self.natives == None):
+    if not (self.natives is None):
       natives = self.natives.getContent()
       for i in range(len(natives)):
         natives[i] = natives[i].strip()
@@ -114,7 +114,7 @@ class CmakeBuildInstruction(BuildInstruction):
           natives[i] = None
       while (None in natives):
         natives.remove(None)
-    if not (self.parallel == None):
+    if not (self.parallel is None):
       parallel = self.parallel.getContent()
     result = cmake_install(owner.getContext(), os.path.join(cmake, variant.lower()).replace("\\", "/"), variant, os.path.join(installation, variant.lower()).replace("\\", "/"), natives, parallel, generator=generator)
     owner.getContext().log(self.node, result)

@@ -20,7 +20,7 @@ class Link(Object):
       self.language = language
       
   def getContent(self):
-    if (self.string == None):
+    if (self.string is None):
       return ""
     return self.string.getContent()
     

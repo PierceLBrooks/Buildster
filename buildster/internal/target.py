@@ -106,7 +106,7 @@ class Target(Build):
       
   def install(self, owner, path, installation, variant, natives, parallel):
     generator = None
-    if not (self.generator == None):
+    if not (self.generator is None):
       generator = self.getGenerator(owner)
     else:
       generator = self.generator.getContent().strip()
@@ -120,12 +120,12 @@ class Target(Build):
     subpath = self.getPath(owner.owner, variant, None)
     path = self.getPath(owner.owner, variant, "build")
     success = True
-    if not (self.imports == None):
+    if not (self.imports is None):
       success = self.imports.doImport(self, variant)
     if not (success):
       context.log(self.node, "Import failure!")
       return False
-    if not (self.exports == None):
+    if not (self.exports is None):
       success = self.exports.doExport(self, variant)
     if not (success):
       context.log(self.node, "Export failure!")
@@ -148,11 +148,11 @@ class Target(Build):
     arguments = []
     generator = None
     architecture = None
-    if (self.generator == None):
+    if (self.generator is None):
       generator = self.getGenerator(owner)
     else:
       generator = self.generator.getContent().strip()
-      if not (self.generator.architecture == None):
+      if not (self.generator.architecture is None):
         architecture = self.generator.architecture.getContent().strip()
     for i in range(len(owner.getDependencies().getContent())):
       dependency = owner.getDependencies().getContent()[i]
@@ -169,7 +169,7 @@ class Target(Build):
       else:
         builds[i] = None
     for label in labels:
-      if not (self.imports == None):
+      if not (self.imports is None):
         for i in range(len(self.imports.content)):
           if (label == self.imports.content[i].getContent()):
             if not (label in imports):
@@ -177,7 +177,7 @@ class Target(Build):
                 linkages = linkages+labels[label].getLinkages(owner, variant)
                 includes = includes+labels[label].getIncludes(owner)
               imports[label] = []
-              if not (labels[label].exports == None):
+              if not (labels[label].exports is None):
                 for j in range(len(labels[label].exports.content)):
                   export = labels[label].exports.content[j]
                   imports[label].append(export)
@@ -188,8 +188,8 @@ class Target(Build):
         value = export.value.getContent()
         if not (key in exports):
           exports[key] = [value, export.export.getContent()]
-    if not (self.pre == None):
-      if not (self.pre.timing == None):
+    if not (self.pre is None):
+      if not (self.pre.timing is None):
         if not (self.pre.timing.getContent() == "build"):
           success = False
       if (success):
@@ -202,28 +202,28 @@ class Target(Build):
     if not (os.path.isdir(path)):
       if (contains(wd(), path)):
         os.makedirs(path, exist_ok=True)
-    if not (self.packages == None):
+    if not (self.packages is None):
       packages = packages+self.packages.content
-    if not (self.modules == None):
+    if not (self.modules is None):
       modules = modules+self.modules.content
-    if not (self.definitions == None):
+    if not (self.definitions is None):
       definitions = definitions+self.definitions.getContent()
-    if not (self.arguments == None):
+    if not (self.arguments is None):
       arguments = arguments+self.arguments.getContent()
     project = unique(project+self.getFiles(owner))
     includes = unique(includes+self.getIncludes(owner))
     files = self.getFiles(owner, "CMakeLists\\.txt")
     temp = "."
-    if not (self.subpath == None):
+    if not (self.subpath is None):
       temp = self.subpath.getContent()
     if not (os.path.realpath(os.path.join(self.getPath(owner, None, None), temp, "CMakeLists.txt")).replace("\\", "/") in files):
       descriptor = open(os.path.join(path, "CMakeLists.txt"), "w")
       base = path
       write(descriptor, "cmake_minimum_required(VERSION 3.12.0 FATAL_ERROR)")
-      if not (context == None):
-        if not (context.project == None):
-          if not (context.project.cmake_modules == None):
-            if not (context.project.directory == None):
+      if not (context is None):
+        if not (context.project is None):
+          if not (context.project.cmake_modules is None):
+            if not (context.project.directory is None):
               cmake_modules = os.path.join(wd(), context.root.directory.getContent(), context.project.directory.getContent(), context.project.cmake_modules.getContent()).replace("\\", "/")
               if (os.path.isdir(cmake_modules)):
                 if (contains(wd(), cmake_modules)):
@@ -261,14 +261,14 @@ class Target(Build):
               write(descriptor, "set("+key+" "+value+")")
       for i in range(len(modules)):
         module = modules[i]
-        if (module == None):
+        if (module is None):
           continue
-        if not (module.exports == None):
+        if not (module.exports is None):
           for j in range(len(module.exports.content)):
             export = module.exports.content[j]
-            if (export == None):
+            if (export is None):
               continue
-            if (export.key == None):
+            if (export.key is None):
               continue
             if (len(export.key.getContent()) == 0):
               continue
@@ -280,17 +280,17 @@ class Target(Build):
             write(descriptor, "include(\""+module.getContent().strip().replace("\\", "/")+"\")")
         else:
           write(descriptor, "include("+module.getContent().strip()+")")
-        if not (module.exports == None):
+        if not (module.exports is None):
           for j in range(len(module.exports.content)):
             export = module.exports.content[j]
-            if (export == None):
+            if (export is None):
               continue
-            if (export.export == None):
+            if (export.export is None):
               continue
-            if (export.key == None):
+            if (export.key is None):
               continue
             if (export.export.getContent() == "headers"):
-              if not (export.value == None):
+              if not (export.value is None):
                 if not (len(export.value.getContent().strip()) == 0):
                   if (os.path.isdir(export.value.getContent().strip())):
                     if (contains(wd(), export.value.getContent().strip())):
@@ -304,7 +304,7 @@ class Target(Build):
               else:
                 write(descriptor, "include_directories(${"+export.key.getContent()+"})")
             elif (export.export.getContent() == "libraries"):
-              if not (export.value == None):
+              if not (export.value is None):
                 if not (len(export.value.getContent().strip()) == 0):
                   if (os.path.isdir(export.value.getContent().strip())):
                     if (contains(wd(), export.value.getContent().strip())):
@@ -362,7 +362,7 @@ class Target(Build):
                     write(descriptor, "link_directories(\""+links[len(links)-1]+"\")")
                   name = None
                   break
-              if (name == None):
+              if (name is None):
                 break
         else:
           pass
@@ -373,15 +373,15 @@ class Target(Build):
           write(descriptor, "link_directories(\"${CMAKE_CURRENT_LIST_DIR}/"+relativize(base, links[len(links)-1])+"\")")
         else:
           write(descriptor, "link_directories(\""+links[len(links)-1]+"\")")
-      if not (self.links == None):
+      if not (self.links is None):
         matches = []
         for i in range(len(self.links.content)):
           link = self.links.content[i].getContent().strip()
           linkage = self.links.content[i].linkage
           language = self.links.content[i].language
-          if not (linkage == None):
+          if not (linkage is None):
             linkage = linkage.getContent().strip()
-          if not (language == None):
+          if not (language is None):
             language = language.getContent().strip()
           if ("*" in link):
             for j in range(len(links)):
@@ -392,7 +392,7 @@ class Target(Build):
                       if ("visual studio" in str(generator).lower()):
                         if not ((owner.getContext().libraries[k] == "dll") or (owner.getContext().libraries[k] == "lib")):
                           continue
-                      if not (linkage == None):
+                      if not (linkage is None):
                         if (linkage == "static"):
                           if not (owner.getContext().libraries[k] in owner.getContext().statics):
                             continue
@@ -401,12 +401,12 @@ class Target(Build):
                             if not (owner.getContext().libraries[k] in owner.getContext().shares):
                               continue
                       if (name.endswith("."+owner.getContext().libraries[k])):
-                        if not (language == None):
+                        if not (language is None):
                           match = "BUILDSTER_"+link.replace("*", "_").replace("-", "_").replace(".", "_")
                           while (match in matches):
                             match += "_"
                           matches.append(match)
-                          if not (linkage == None):
+                          if not (linkage is None):
                             write(descriptor, "add_library("+match+" "+linkage.upper()+" IMPORTED)")
                           else:
                             write(descriptor, "add_library("+match+" IMPORTED)")
@@ -414,7 +414,7 @@ class Target(Build):
                             write(descriptor, "set_target_properties("+match+" PROPERTIES IMPORTED_LOCATION \"${CMAKE_CURRENT_LIST_DIR}/"+relativize(base, os.path.join(root, name))+"\")")
                           else:
                             write(descriptor, "set_target_properties("+match+" PROPERTIES IMPORTED_LOCATION \""+os.path.join(root, name).replace("\\", "/")+"\")")
-                          if not (language == None):
+                          if not (language is None):
                             write(descriptor, "set_target_properties("+match+" PROPERTIES LINKER_LANGUAGE "+language+")")
                           write(descriptor, "link_libraries("+match+")")
                         else:
@@ -426,16 +426,16 @@ class Target(Build):
         write(descriptor, "find_package(PkgConfig REQUIRED)")
       for i in range(len(packages)):
         package = packages[i]
-        if (package == None):
+        if (package is None):
           continue
         hints = None
         variables = None
         components = None
-        if not (package.components == None):
+        if not (package.components is None):
           components = ""
           for j in range(len(package.components.content)):
             component = package.components.content[j]
-            if (component == None):
+            if (component is None):
               continue
             component = component.getContent()
             if (len(component.strip()) == 0):
@@ -444,13 +444,13 @@ class Target(Build):
             components += " "
           if (len(components.strip()) == 0):
             components = None
-        if not (package.hints == None):
+        if not (package.hints is None):
           hints = ""
           for j in range(len(package.hints.content)):
             if (j+1 < len(package.hints.content)):
               hints += " "
             hint = package.hints.content[j]
-            if (hint == None):
+            if (hint is None):
               continue
             hint = hint.getContent()
             if (len(hint.strip()) == 0):
@@ -458,36 +458,36 @@ class Target(Build):
             hints += hint
           if (len(hints.strip()) == 0):
             hints = None
-        if not (package.variables == None):
+        if not (package.variables is None):
           variables = []
           for j in range(len(package.variables.content)):
             variable = package.variables.content[j]
-            if (variable == None):
+            if (variable is None):
               continue
-            if ((variable.key == None) or (variable.value == None)):
+            if ((variable.key == None) or (variable.value is None)):
               continue
             variable = "set("+variable.key.getContent()+" "+variable.value.getContent()+")"
             variables.append(variable)
           if (len(variables) == 0):
             variables = None
-        if (hints == None):
-          if (components == None):
+        if (hints is None):
+          if (components is None):
             write(descriptor, "find_package("+package.getContent()+" REQUIRED)")
           else:
             write(descriptor, "find_package("+package.getContent()+" COMPONENTS "+components.strip()+" REQUIRED)")
         else:
           write(descriptor, "pkg_search_module("+package.getContent()+" REQUIRED "+hints+")")
-        if not (variables == None):
+        if not (variables is None):
           for variable in variables:
             write(descriptor, variable)
-        if not (package.exports == None):
+        if not (package.exports is None):
           for j in range(len(package.exports.content)):
             export = package.exports.content[j]
-            if (export == None):
+            if (export is None):
               continue
-            if (export.export == None):
+            if (export.export is None):
               continue
-            if (export.key == None):
+            if (export.key is None):
               continue
             if (export.export.getContent() == "headers"):
               write(descriptor, "include_directories(${"+export.key.getContent()+"})")
@@ -501,7 +501,7 @@ class Target(Build):
       if (len(project) > 0):
         target = str(type(self))
         for i in range(len(project)):
-          if not (self.exceptions == None):
+          if not (self.exceptions is None):
             for j in range(len(self.exceptions.content)):
               exception = self.exceptions.content[j].getContent().strip()
               if ("*" in exception):
@@ -518,7 +518,7 @@ class Target(Build):
                 if (left == right):
                   project[i] = None
                   break
-          if (project[i] == None):
+          if (project[i] is None):
             continue
           for j in range(len(owner.getContext().extensions)):
             extension = "."+owner.getContext().extensions[j]
@@ -533,10 +533,10 @@ class Target(Build):
         if ("Executable" in target):
           write(descriptor, "add_executable("+self.getLabel()+" ${BUILDSTER_FILES})")
           if (platform.system() == "Darwin"):
-            write(descriptor, "add_custom_command(TARGET "+getLabel()+" POST_BUILD COMMAND ${CMAKE_INSTALL_NAME_TOOL} -add_rpath \"@executable_path/\" $<TARGET_FILE:"+self.getLabel()+"> || :)")
+            write(descriptor, "add_custom_command(TARGET "+self.getLabel()+" POST_BUILD COMMAND ${CMAKE_INSTALL_NAME_TOOL} -add_rpath \"@executable_path/\" $<TARGET_FILE:"+self.getLabel()+"> || :)")
           write(descriptor, "target_compile_features("+self.getLabel()+" PRIVATE cxx_std_"+context.root.cpp.getContent()+")")
         elif ("Library" in target):
-          if (self.linkage == None):
+          if (self.linkage is None):
             write(descriptor, "add_library("+self.getLabel()+" ${BUILDSTER_FILES})")
           else:
             write(descriptor, "add_library("+self.getLabel()+" "+self.linkage.getContent().upper()+" "+"${BUILDSTER_FILES})")
@@ -551,7 +551,7 @@ class Target(Build):
       descriptor.close()
     else:
       path = self.getPath(owner, variant, None)
-    if (generator == None):
+    if (generator is None):
       context.log(self.node, "Generator failure!")
       return False
     exports = owner.getExports(self.importsContent, variant, [self])
@@ -569,8 +569,8 @@ class Target(Build):
     if not (success):
       context.log(self.node, "Build failure!")
       return False
-    if not (self.post == None):
-      if not (self.post.timing == None):
+    if not (self.post is None):
+      if not (self.post.timing is None):
         if not (self.post.timing.getContent() == "build"):
           success = False
       if (success):
@@ -585,7 +585,7 @@ class Target(Build):
   def buildVariant(self, owner, generator, architecture, arguments, path, installation, variant):
     natives = None
     parallel = None
-    if not (self.natives == None):
+    if not (self.natives is None):
       natives = self.natives.getContent()
       for i in range(len(natives)):
         natives[i] = natives[i].strip()
@@ -593,12 +593,12 @@ class Target(Build):
           natives[i] = None
       while (None in natives):
         natives.remove(None)
-    if not (self.parallel == None):
+    if not (self.parallel is None):
       parallel = self.parallel.getContent()
     files = self.getFiles(owner, "CMakeLists\\.txt")
     temp = ""
     subpath = "."
-    if not (self.subpath == None):
+    if not (self.subpath is None):
       subpath = self.subpath.getContent()
     if not (os.path.realpath(os.path.join(self.getPath(owner, None, None), subpath, "CMakeLists.txt")).replace("\\", "/") in files):
       temp += os.path.realpath(os.path.join(path, "build")).replace("\\", "/")
@@ -613,7 +613,7 @@ class Target(Build):
     
   def distribute(self, owner, distribution, variant):
     generator = None
-    if (self.generator == None):
+    if (self.generator is None):
       generator = self.getGenerator(owner)
     else:
       generator = self.generator.getContent().strip()
@@ -622,7 +622,7 @@ class Target(Build):
     if ("Library" in target):
       prefixes = prefixes+["lib"]
     installation = find(os.path.join(self.getPath(owner, variant, "install")).replace("\\", "/"), self.getLabel(), prefixes)
-    if (installation == None):
+    if (installation is None):
       return False
     source = installation.replace("\\", "/")
     destination = os.path.join(distribution, variant.lower(), os.path.basename(installation)).replace("\\", "/")
@@ -630,9 +630,9 @@ class Target(Build):
       return False
     if ((platform.system() == "Windows") and ("MinGW" in str(generator))):
       mingw = which("mingw32-make")
-      if not (mingw == None):
+      if not (mingw is None):
         dependencies = which("Dependencies") # https://github.com/lucasg/Dependencies
-        if not (dependencies == None):
+        if not (dependencies is None):
           for root, folders, files in os.walk(os.path.join(distribution, variant.lower())):
             for name in files:
               if not ((name.endswith(".exe")) and (self.getLabel() in name)):
@@ -674,7 +674,7 @@ class Target(Build):
             patcher = importlib.import_module("pypatchelf")
           except:
             patcher = None
-          if not (patcher == None):
+          if not (patcher is None):
             try:
               command = []
               command.append(patcher.PATCHELF)
@@ -713,9 +713,9 @@ class Target(Build):
     return exportsContent
     
   def getPath(self, owner, variant, purpose):
-    if (purpose == None):
+    if (purpose is None):
       return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), self.getLabel()))
-    if (variant == None):
+    if (variant is None):
       return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.getLabel()))
     return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.getLabel(), variant.lower()))
     
@@ -727,9 +727,9 @@ class Target(Build):
     path = self.getPath(owner, None, None)
     for root, folders, files in os.walk(path):
       for name in files:
-        if not (pattern == None):
+        if not (pattern is None):
           match = re.search(pattern, name)
-          if (match == None):
+          if (match is None):
             continue
           if not (match.group() == name):
             continue
