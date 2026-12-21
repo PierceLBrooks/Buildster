@@ -3,9 +3,13 @@
 
 import re
 import os
+import sys
+import json
 import fnmatch
+import logging
 import platform
 import importlib
+import traceback
 
 from .build import Build
 from .string import String
@@ -240,7 +244,7 @@ class Target(Build):
       elif (platform.system() == "Windows"):
         if ("visual studio" in str(generator).lower()):
             write(descriptor, "list(APPEND BUILDSTER_LANGUAGES CSharp)")
-      write(descriptor, "project(\""+self.label.getContent()+"Project\" LANGUAGES ${BUILDSTER_LANGUAGES})")
+      write(descriptor, "project(\""+self.getLabel()+"Project\" LANGUAGES ${BUILDSTER_LANGUAGES})")
       write(descriptor, "set(BUILDSTER_HEADERS )")
       write(descriptor, "set(BUILDSTER_FILES )")
       for i in range(len(arguments)):
@@ -527,20 +531,20 @@ class Target(Build):
                     break
               break
         if ("Executable" in target):
-          write(descriptor, "add_executable("+self.label.getContent()+" ${BUILDSTER_FILES})")
+          write(descriptor, "add_executable("+self.getLabel()+" ${BUILDSTER_FILES})")
           if (platform.system() == "Darwin"):
-            write(descriptor, "add_custom_command(TARGET "+self.label.getContent()+" POST_BUILD COMMAND ${CMAKE_INSTALL_NAME_TOOL} -add_rpath \"@executable_path/\" $<TARGET_FILE:"+self.label.getContent()+"> || :)")
-          write(descriptor, "target_compile_features("+self.label.getContent()+" PRIVATE cxx_std_"+context.root.cpp.getContent()+")")
+            write(descriptor, "add_custom_command(TARGET "+getLabel()+" POST_BUILD COMMAND ${CMAKE_INSTALL_NAME_TOOL} -add_rpath \"@executable_path/\" $<TARGET_FILE:"+self.getLabel()+"> || :)")
+          write(descriptor, "target_compile_features("+self.getLabel()+" PRIVATE cxx_std_"+context.root.cpp.getContent()+")")
         elif ("Library" in target):
           if (self.linkage == None):
-            write(descriptor, "add_library("+self.label.getContent()+" ${BUILDSTER_FILES})")
+            write(descriptor, "add_library("+self.getLabel()+" ${BUILDSTER_FILES})")
           else:
-            write(descriptor, "add_library("+self.label.getContent()+" "+self.linkage.getContent().upper()+" "+"${BUILDSTER_FILES})")
-          write(descriptor, "set_target_properties("+self.label.getContent()+" PROPERTIES PUBLIC_HEADER \"${BUILDSTER_HEADERS}\")")
-          write(descriptor, "target_compile_features("+self.label.getContent()+" PRIVATE cxx_std_"+context.root.cpp.getContent()+")")
+            write(descriptor, "add_library("+self.getLabel()+" "+self.linkage.getContent().upper()+" "+"${BUILDSTER_FILES})")
+          write(descriptor, "set_target_properties("+self.getLabel()+" PROPERTIES PUBLIC_HEADER \"${BUILDSTER_HEADERS}\")")
+          write(descriptor, "target_compile_features("+self.getLabel()+" PRIVATE cxx_std_"+context.root.cpp.getContent()+")")
         else:
           pass
-        write(descriptor, "install(TARGETS "+self.label.getContent()+")")
+        write(descriptor, "install(TARGETS "+self.getLabel()+")")
       else:
         context.log(self.node, "Source failure!")
         return False
@@ -608,17 +612,57 @@ class Target(Build):
     return success
     
   def distribute(self, owner, distribution, variant):
+    generator = None
+    if (self.generator == None):
+      generator = self.getGenerator(owner)
+    else:
+      generator = self.generator.getContent().strip()
     target = str(type(self))
     prefixes = [""]
     if ("Library" in target):
       prefixes = prefixes+["lib"]
-    installation = find(os.path.join(self.getPath(owner, variant, "install")).replace("\\", "/"), self.label.getContent(), prefixes)
+    installation = find(os.path.join(self.getPath(owner, variant, "install")).replace("\\", "/"), self.getLabel(), prefixes)
     if (installation == None):
       return False
     source = installation.replace("\\", "/")
     destination = os.path.join(distribution, variant.lower(), os.path.basename(installation)).replace("\\", "/")
     if not (self.move(source, destination)):
       return False
+    if ((platform.system() == "Windows") and ("MinGW" in str(generator))):
+      mingw = which("mingw32-make")
+      if not (mingw == None):
+        dependencies = which("Dependencies") # https://github.com/lucasg/Dependencies
+        if not (dependencies == None):
+          for root, folders, files in os.walk(os.path.join(distribution, variant.lower())):
+            for name in files:
+              if not ((name.endswith(".exe")) and (self.getLabel() in name)):
+                continue
+              command = []
+              command.append(dependencies)
+              command.append("-json")
+              command.append("-imports")
+              command.append(os.path.join(root, name))
+              execution = execute_command(command, None, sys.flags.debug).strip()
+              if not (len(execution) == 0):
+                try:
+                  data = json.loads(execution)
+                  for datum in data["Imports"]:
+                    path = os.path.join(os.path.dirname(mingw), datum["Name"])
+                    if ((os.path.exists(path) and not (os.path.exists(os.path.join(distribution, variant.lower(), datum["Name"]))))):
+                      if not (move(path, os.path.join(distribution, variant.lower()), owner.getContext())):
+                        if (sys.flags.debug):
+                          owner.getContext().log(self.node, "No mingw move!")
+                    elif (sys.flags.debug):
+                      owner.getContext().log(self.node, "No mingw distribution!")
+                except:
+                  if (sys.flags.debug):
+                    logging.error(traceback.format_exc())
+              elif (sys.flags.debug):
+                owner.getContext().log(self.node, "No dependencies!")
+        elif (sys.flags.debug):
+          owner.getContext().log(self.node, "No mingw dependencies!")
+      elif (sys.flags.debug):
+        owner.getContext().log(self.node, "No mingw!")
     if not (platform.system() == "Linux"):
       return True
     success = True
@@ -637,8 +681,8 @@ class Target(Build):
               command.append("--set-rpath")
               command.append("$ORIGIN")
               command.append(destination)
-              result = execute_command(command)
-              #owner.getContext().log(self.node, result)
+              execution = execute_command(command)
+              #owner.getContext().log(self.node, execution)
               success = True
             except:
               success = False
@@ -670,10 +714,10 @@ class Target(Build):
     
   def getPath(self, owner, variant, purpose):
     if (purpose == None):
-      return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), self.label.getContent()))
+      return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), self.getLabel()))
     if (variant == None):
-      return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.label.getContent()))
-    return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.label.getContent(), variant.lower()))
+      return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.getLabel()))
+    return adjust(os.path.join(wd(), owner.getContext().root.directory.getContent(), owner.directory.getContent(), purpose, "targets", self.getLabel(), variant.lower()))
     
   def getLabel(self):
     return self.label.getContent()

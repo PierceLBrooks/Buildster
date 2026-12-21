@@ -2,6 +2,7 @@
 # Author: Pierce Brooks
 
 import os
+import sys
 import shutil
 import fnmatch
 import pathlib
@@ -14,6 +15,16 @@ import traceback
 import subprocess
 from urllib.parse import urlparse, unquote
 from urllib.request import urlretrieve
+
+def which(program):
+  path = None
+  try:
+    path = shutil.which(program)
+  except:
+    path = None
+    if (sys.flags.debug):
+      logging.error(traceback.format_exc())
+  return path
 
 def retrieve(context, url, path = None):
   success = True
@@ -308,24 +319,29 @@ def get_child(node, tag):
       return temp
   return None
   
-def execute_command(command, environment = None):
+def execute_command(command, environment = None, visibility = True):
   if (len(command) == 0):
     return True
-  print(str(command))
+  if (visibility):
+    print(str(command))
   result = None
   try:
+    output = ""
     process = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     while True:
       line = process.stdout.readline()
       if ((len(line) == 0) and not (process.poll() == None)):
         break
-      print(line.decode("UTF-8").strip())
-    output = process.communicate()[0]
+      line = line.decode("UTF-8").strip()
+      if (visibility):
+        print(line)
+      output += line+"\n"
     exit = process.returncode
     if (exit == 0):
       result = output
   except:
-    pass
+    if (sys.flags.debug):
+      logging.error(traceback.format_exc())
   if (result == None):
     return ""
   return result
